@@ -120,3 +120,9 @@ ZSH_HIGHLIGHT_STYLES[calcium_arg]='fg=cyan'
 ```
 
 fast-syntax-highlighting is not (yet?) supported.
+
+
+## License
+This software is distributed under the GNU General Public License v3.0.
+Written by Samsu-F, 2026.
+github.com/Samsu-F
