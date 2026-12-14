@@ -77,7 +77,8 @@
 
 
 () {
-    emulate -L zsh; setopt localoptions no_unset warncreateglobal
+    emulate -L zsh
+    setopt localoptions no_unset warncreateglobal extended_glob no_short_loops no_auto_pushd
 
     [[ -o interactive ]] || return 1    # sourcing this in a non-interactive shell would most likely break things
                                         # and would not make sense anyway.
@@ -123,7 +124,8 @@
 
 
     function _calcium_accept_line() {
-        emulate -L zsh; setopt localoptions no_unset warncreateglobal # for reliability independent of which options are set
+        emulate -L zsh
+        setopt localoptions no_unset warncreateglobal extended_glob no_short_loops no_auto_pushd
         local match mbegin mend # prevent creation of global variables by following line
         if [[ "$BUFFER" =~ '^([[:space:]]*=[[:space:]]+)(.*)$' ]]; then
             local prefix="${match[1]}"          # leading whitespace and first '='
@@ -177,7 +179,8 @@
 
 
     function _calcium_preexec() {
-        emulate -L zsh; setopt localoptions no_unset warncreateglobal # for reliability independent of which options are set
+        emulate -L zsh
+        setopt localoptions no_unset warncreateglobal extended_glob no_short_loops no_auto_pushd
         if (( ${+_CALCIUM_ORIGINAL_BUFFER} )); then
             if [[ -o hist_ignore_space && "${_CALCIUM_ORIGINAL_BUFFER[1]}" == ' ' ]]; then
                 # The user asked for this line to be kept out of the history.
@@ -249,7 +252,8 @@
 
 
     function _zsh_highlight_highlighter_calcium_paint() {
-        emulate -L zsh; setopt localoptions no_unset warncreateglobal # for reliability independent of which options are set
+        emulate -L zsh
+        setopt localoptions no_unset warncreateglobal extended_glob no_short_loops no_auto_pushd
         local match mbegin mend # prevent creation of global variables by following line
         if [[ "$BUFFER" =~ '^[[:space:]]*(=)([[:space:]]+.*)$' ]]; then
             : ${ZSH_HIGHLIGHT_STYLES[calcium_eq]:=fg=magenta,bold}
