@@ -32,7 +32,7 @@ Zsh treats characters like `*`, `(`, `)`, `^` and `<` as syntax, so `calc 2 * (3
 
 ### Manual Installation
 
-The plugin only needs the file `zsh-calcium.zsh`. Clone the repos or save just this file somewhere on disk and source it from your `.zshrc`, after setting any configuration variables:
+The plugin only needs the file `zsh-calcium.zsh`. Clone the repository or save just this file somewhere on disk and source it from your `.zshrc`, after setting any configuration variables:
 
 ```zsh
 CALCIUM_CALCULATOR=qalc
@@ -48,7 +48,7 @@ However, if you do want to use one, this should work in the normal way you would
 
 ## Usage
 
-Start the line with `=`, then at least one space, then the expression. The space is required. Leading whitespace before the `=` is allowed.
+Start the line with `=`, then — if you did not set `CALCIUM_REQUIRE_SPACE` to `0` — at least one space. Leading whitespace before the `=` is allowed.
 
 ```
 = 2 * (3 + 4)
