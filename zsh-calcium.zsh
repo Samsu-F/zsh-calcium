@@ -97,6 +97,9 @@
     emulate -L zsh
     setopt localoptions no_unset warncreateglobal extended_glob no_short_loops no_auto_pushd
 
+    ######## verify some assertions ########
+    # this only guarantees their validity for source time, not for the run time, as the parameters could be reassigned later.
+
     [[ -o interactive ]] || return 1    # sourcing this in a non-interactive shell would most likely break things
                                         # and would not make sense anyway.
 
@@ -117,23 +120,7 @@
     esac
 
     case "${CALCIUM_CALCULATOR}" in
-        numbat)
-            function '='() {
-                # the space prevents expressions like '-3 + 5' from being treated as a flag
-                numbat --pretty-print=always -e " $1"
-            }
-            function _calcium_precompute_for_future_substitution() {
-                numbat --pretty-print=never --color=never -e " $1" 2>/dev/null
-            }
-            ;;
-        qalc)
-            function '='() {
-                qalc --color "$1"
-            }
-            function _calcium_precompute_for_future_substitution() {
-                qalc -t "$1" 2>/dev/null
-            }
-            ;;
+        numbat|qalc) ;;
         *)
             printf "\033[1;33mzsh-calcium: Unexpected value for CALCIUM_CALCULATOR. Expected 'numbat' or 'qalc' but found '%s'. Aborting.\033[0m\n" "${CALCIUM_CALCULATOR}" >&2
             return 1
@@ -147,6 +134,8 @@
     fi
 
 
+
+    ######## actual function definitions ########
 
 
     function _calcium_accept_line() {
@@ -192,6 +181,38 @@
             fi
         fi
         zle _calcium_orig_accept_line
+    }
+
+    function '='() {
+        case "${CALCIUM_CALCULATOR}" in
+            numbat)
+                # the space prevents expressions like '-3 + 5' from being treated as a flag
+                numbat --pretty-print=always -e " $1"
+                ;;
+            qalc)
+                qalc --color "$1"
+                ;;
+            *)
+                printf "\033[1;33mzsh-calcium: Unexpected value for CALCIUM_CALCULATOR. Expected 'numbat' or 'qalc' but found '%s'. Aborting.\033[0m\n" "${CALCIUM_CALCULATOR}" >&2
+                return 1
+                ;;
+        esac
+    }
+
+
+    function _calcium_precompute_for_future_substitution() {
+        case "${CALCIUM_CALCULATOR}" in
+            numbat)
+                # the space prevents expressions like '-3 + 5' from being treated as a flag
+                numbat --pretty-print=never --color=never -e " $1" 2>/dev/null
+                ;;
+            qalc)
+                qalc -t "$1" 2>/dev/null
+                ;;
+            *)
+                return 1
+                ;;
+        esac
     }
 
 

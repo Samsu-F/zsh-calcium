@@ -74,7 +74,7 @@ The stored result is a shell variable local to that zsh process. A new terminal 
 
 ## Configuration
 
-Set these in your `.zshrc` before sourcing the plugin.
+Set these anywhere in your `.zshrc` if you want to change a setting.
 If a config parameter is not set, the default is used.
 
 #### `CALCIUM_CALCULATOR`
