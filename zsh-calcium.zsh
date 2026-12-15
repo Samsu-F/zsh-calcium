@@ -1,4 +1,6 @@
 # zsh-calcium is a simple calculator plugin. When using "=", quote the expression before executing it.
+# Written by Samsu-F, 2026
+# github.com/Samsu-F/zsh-calcium
 #
 # Usage:
 #     = 2 * (3 + 4)
@@ -6,9 +8,9 @@
 #     = _ * 120ft -> kWh        # a standalone `_` stands for the previous result
 #
 # Requires an interactive zsh and one of the supported calculators (see CALCIUM_CALCULATOR).
-
-
-######## CONFIG ########
+#
+#
+# ######## CONFIG ########
 #
 # Set these variables in your .zshrc *before* sourcing the plugin.
 #
@@ -57,9 +59,24 @@
 #              + The strongest privacy guarantee.
 #              - Pressing the up arrow will recall the quoted version of the last command,
 #                which can be a bit annoying.
+#
+#
+# CALCIUM_REQUIRE_SPACE   (default: 1)
+#
+#   Whether a space is required after the equal sign.
+#
+#     0   No space required after the equal sign. `=3+1` will work and has one less
+#         less character you need to type. `=rm` will give you a rontometer in the
+#         calcium calculator, not the path of the rm executable.
+#
+#     1   Require a space after the equal sign, meaning `= 3+1` and `= rm` will be
+#         treated as calcium commands, but `=ls` and `=rm` will still work as normal
+#         shell commands. See zsh documentation on this glob at
+#         https://zsh.sourceforge.io/Doc/Release/Expansion.html#g_t_0060_003d_0027-expansion
 
 : "${CALCIUM_CALCULATOR:=qalc}"
 : "${CALCIUM_HIST_IGNORE_SPACE_MODE:=session}"
+: "${CALCIUM_REQUIRE_SPACE:=1}"
 
 
 
@@ -91,6 +108,14 @@
             ;;
     esac
 
+    case "${CALCIUM_REQUIRE_SPACE}" in
+        0|1) ;;
+        *)
+            printf "\033[1;33mzsh-calcium: Unexpected value for CALCIUM_REQUIRE_SPACE. Expected '0' or '1' but found '%s'. Aborting.\033[0m\n" "${CALCIUM_REQUIRE_SPACE}" >&2
+            return 1
+            ;;
+    esac
+
     case "${CALCIUM_CALCULATOR}" in
         numbat)
             function '='() {
@@ -116,7 +141,8 @@
     esac
 
     if (( ! $+commands[${CALCIUM_CALCULATOR}] )); then
-        printf "\033[1;33mzsh-calcium: '%s' was not found in PATH, so the '=' calculator is disabled.\033[0m\n" "${CALCIUM_CALCULATOR}" >&2
+        printf "\033[1;33mzsh-calcium: '%s' was not found in PATH, so the '=' calculator is disabled.\n%s\n\033[0m\n" "${CALCIUM_CALCULATOR}" \
+            "Set the variable CALCIUM_CALCULATOR before sourcing the plugin if you want to use zsh-calcium with a different calculator." >&2
         return 1
     fi
 
@@ -127,9 +153,10 @@
         emulate -L zsh
         setopt localoptions no_unset warncreateglobal extended_glob no_short_loops no_auto_pushd
         local match mbegin mend # prevent creation of global variables by following line
-        if [[ "$BUFFER" =~ '^([[:space:]]*=[[:space:]]+)(.*)$' ]]; then
+        if [[ "$BUFFER" =~ "^([[:space:]]*=)([[:space:]]{$CALCIUM_REQUIRE_SPACE,})(.*)" ]]; then
             local prefix="${match[1]}"          # leading whitespace and first '='
-            local expr_raw="${match[2]}"      # actual value
+            local whitespace="${match[2]}"      # whitespace after the first '=', may be empty
+            local expr_raw="${match[3]}"        # actual value
             typeset -g _CALCIUM_ORIGINAL_BUFFER="$BUFFER" # save the original buffer (this will be put in the history)
 
             # substitution of standalone underscores for most recent result
@@ -156,8 +183,8 @@
                 prev_char="$current_char"
             done
 
-            # Reassemble with quoted expression
-            BUFFER="${prefix}${(q-)expr_after_subst}"
+            # Reassemble with quoted expression and insert a space if necessary
+            BUFFER="${prefix}${whitespace:- }${(q-)expr_after_subst}"
 
             local tmp_result
             if tmp_result="$(_calcium_precompute_for_future_substitution "${expr_after_subst}")"; then
@@ -255,7 +282,7 @@
         emulate -L zsh
         setopt localoptions no_unset warncreateglobal extended_glob no_short_loops no_auto_pushd
         local match mbegin mend # prevent creation of global variables by following line
-        if [[ "$BUFFER" =~ '^[[:space:]]*(=)([[:space:]]+.*)$' ]]; then
+        if [[ "$BUFFER" =~ "^[[:space:]]*(=)([[:space:]]{$CALCIUM_REQUIRE_SPACE,}.*)" ]]; then
             : ${ZSH_HIGHLIGHT_STYLES[calcium_eq]:=fg=magenta,bold}
             : ${ZSH_HIGHLIGHT_STYLES[calcium_arg]:=fg=magenta}
             _zsh_highlight_add_highlight $(( ${mbegin[1]} - 1 )) ${mend[1]} calcium_eq

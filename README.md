@@ -5,8 +5,10 @@ A zsh plugin that lets you type `= 2 * (3 + 4)` at the prompt and get an answer,
 ```
 $ = 2 * (3 + 4)
 2 × (3 + 4) = 14
+
 $ = 5 tons * 10m/s^2
 (5 tonnes) × (10 meters/(second²)) = 50 kN
+
 $ = _ * 120ft -> kWh
 (50 kilonewtons) × (120 feet) = 0.508 kW·h
 ```
@@ -24,10 +26,6 @@ Zsh treats characters like `*`, `(`, `)`, `^` and `<` as syntax, so `calc 2 * (3
 - One of the supported calculators, available in `PATH`:
   - [Qalculate!](https://qalculate.github.io/) (the `qalc` command). This is the default. It accepts loosely formatted input and has good unit support. It may already be preinstalled on your system.
   - [Numbat](https://numbat.dev/). Stricter, statically typed, also has units.
-
-Which one of these two calculators you use ist mostly a matter of taste.
-
-The plugin has not been checked against a specific minimum zsh version. If something breaks on an older release, please open an issue with the version you use.
 
 
 ## Installation
@@ -76,14 +74,15 @@ The stored result is a shell variable local to that zsh process. A new terminal 
 
 ## Configuration
 
-Set these in `.zshrc` before sourcing the plugin.
+Set these in your `.zshrc` before sourcing the plugin.
 If a config parameter is not set, the default is used.
 
-### CALCIUM_CALCULATOR
+#### `CALCIUM_CALCULATOR`
 
 Default: `qalc`. Allowed values: `qalc`, `numbat`.
+Which one of these two calculators you use ist mostly a matter of taste.
 
-### CALCIUM_HIST_IGNORE_SPACE_MODE
+#### `CALCIUM_HIST_IGNORE_SPACE_MODE`
 
 Default: `session`. Allowed values: `session`, `discard`.
 
@@ -92,6 +91,21 @@ This only matters if the zsh option `hist_ignore_space` is set. In that case a c
 `session` keeps the line in the history of the current shell but never writes it to the history file. It does this by adding the pattern ` *` to `HISTORY_IGNORE`, once. You can still press the up arrow to recall and fix the line. The downsides: it changes the global `HISTORY_IGNORE`, and the change stays after you unset `hist_ignore_space` (meaning it affects every line starting with a space, not only calculations). The line as you typed it remains visible in `history` and `fc -l` until the shell exits.
 
 `discard` never adds the line to the history at all, in memory or on disk. It touches no global state and gives the strongest privacy. The downside is that the up arrow brings back the previous quoted command rather than the line you typed, which gets annoying quickly.
+
+#### `CALCIUM_REQUIRE_SPACE`
+
+Default: `1`. Allowed values: `0`, `1`.
+Dictates whether a space is required after the equal sign.
+
+`0`:  No space required after the equal sign. `=3+1` will work and has one less
+      less character you need to type. `=rm` will give you a rontometer in the
+      calcium calculator, not the path of the rm executable.
+
+`1`:  Require a space after the equal sign, meaning `= 3+1` and `= rm` will be
+      treated as calcium commands, but `=ls` and `=rm` will still work as normal
+      shell commands. See zsh documentation on this glob
+      [here](https://zsh.sourceforge.io/Doc/Release/Expansion.html#g_t_0060_003d_0027-expansion).
+
 
 
 ## Syntax highlighting
@@ -108,7 +122,7 @@ Two styles are used, with these defaults, applied only if you have not set them 
 
 | Style         | Applies to     | Default           |
 |---------------|----------------|-------------------|
-| `calcium_eq`  | the `=`        | `fg=magenta,bold` |
+| `calcium_eq`  | the `=` sign   | `fg=magenta,bold` |
 | `calcium_arg` | the expression | `fg=magenta`      |
 
 To change them:
@@ -124,5 +138,3 @@ fast-syntax-highlighting is not (yet?) supported.
 
 ## License
 This software is distributed under the GNU General Public License v3.0.
-Written by Samsu-F, 2026.
-github.com/Samsu-F
