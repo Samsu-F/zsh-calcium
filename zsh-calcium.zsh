@@ -97,6 +97,7 @@
     emulate -L zsh
     setopt localoptions no_unset warncreateglobal extended_glob no_short_loops no_auto_pushd
 
+
     ######## verify some assertions ########
     # this only guarantees their validity for source time, not for the run time, as the parameters could be reassigned later.
 
@@ -126,12 +127,6 @@
             return 1
             ;;
     esac
-
-    if (( ! $+commands[${CALCIUM_CALCULATOR}] )); then
-        printf "\033[1;33mzsh-calcium: '%s' was not found in PATH, so the '=' calculator is disabled.\n%s\n\033[0m\n" "${CALCIUM_CALCULATOR}" \
-            "Set the variable CALCIUM_CALCULATOR before sourcing the plugin if you want to use zsh-calcium with a different calculator." >&2
-        return 1
-    fi
 
 
 
@@ -184,6 +179,13 @@
     }
 
     function '='() {
+        if (( ! $+commands[${CALCIUM_CALCULATOR}] )); then
+            printf "\033[1;33mzsh-calcium: '%s' was not found in PATH.\n%s\n%s\n%s\n\033[0m\n" "${CALCIUM_CALCULATOR}" \
+                "Install ${CALCIUM_CALCULATOR} or set the variable CALCIUM_CALCULATOR in your .zshrc if" \
+                "you want to use zsh-calcium with a different calculator." \
+                "Available choices for CALCIUM_CALCULATOR: numbat, qalc" >&2
+            return 1
+        fi
         case "${CALCIUM_CALCULATOR}" in
             numbat)
                 # the space prevents expressions like '-3 + 5' from being treated as a flag
