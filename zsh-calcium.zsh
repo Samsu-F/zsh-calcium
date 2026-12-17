@@ -247,6 +247,11 @@
             else
                 print -rs -- "$_CALCIUM_ORIGINAL_BUFFER"
             fi
+            if [[ -o inc_append_history || -o share_history || -o inc_append_history_time ]]; then
+                fc -AI  # Append new history entries from the current shell's in-memory history
+                        # to the history file, without writing entries that have already been
+                        # appended by a previous incremental write.
+            fi
         fi
         unset _CALCIUM_ORIGINAL_BUFFER
         return 0
