@@ -2,6 +2,11 @@
 
 A zsh plugin that lets you type `= 2 * (3 + 4)` at the prompt and get an answer, without quoting the expression yourself. The calculation is done by an external program, either `qalc` or `numbat`. The plugin only handles the shell side: quoting, remembering the previous result and substituting the previous result if you want to reuse it.
 
+<p align="center">
+  <img src="assets/demo_zsh-calcium_numbat.gif" alt="zsh-calcium demonstration">
+</p>
+
+<!--
 ```
 $ = 2 * (3 + 4)
 2 × (3 + 4) = 14
@@ -12,6 +17,7 @@ $ = 5 tons * 10m/s^2
 $ = _ * 120ft -> kWh
 (50 kilonewtons) × (120 feet) = 0.508 kW·h
 ```
+-->
 
 (Output shown is illustrative. What you see depends on the calculator you use and its config.)
 
